@@ -1,7 +1,7 @@
-package sem3matkul.pertemuan11.swing;
+package sem3matkul.simpleparking.swing;
 
-import sem3matkul.pertemuan11.handlers.MemberHandler;
-import sem3matkul.pertemuan11.models.Member;
+import sem3matkul.simpleparking.handlers.MemberHandler;
+import sem3matkul.simpleparking.models.Member;
 
 import javax.swing.*;
 import java.sql.SQLException;

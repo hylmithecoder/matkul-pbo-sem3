@@ -5,9 +5,12 @@ import sem3matkul.pertemuan10.model.Anggota;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.List;
+import static javax.swing.JOptionPane.*;
 
 /** Form input data anggota ke database, mengikuti langkah pada modul Pertemuan 10. */
 public class FormAnggota extends JFrame {
@@ -32,6 +35,7 @@ public class FormAnggota extends JFrame {
         this.setelahSimpan = setelahSimpan;
         initComponents();
         bersihText();
+        // aktif(false);
     }
 
     private void initComponents() {
@@ -73,6 +77,13 @@ public class FormAnggota extends JFrame {
         btnReset.addActionListener(this::btnResetActionPerformed);
         btnKeluar.addActionListener(this::btnKeluarActionPerformed);
 
+        txtId.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                checkId(e);
+            }
+        });
+
         add(form, BorderLayout.CENTER);
         add(tombol, BorderLayout.SOUTH);
         pack();
@@ -102,8 +113,23 @@ public class FormAnggota extends JFrame {
         txtNotelp.setText("");
     }
 
+    public void aktif(boolean kondisi) {
+        txtId.setEnabled(kondisi);
+        txtNama.setEnabled(kondisi);
+        txtAlamat.setEnabled(kondisi);
+        txtNotelp.setEnabled(kondisi);
+    }
+
+    public void tampilkanDataAnggota(List<Anggota> listAnggota) {
+        for (Anggota ang : listAnggota){
+            txtNama.setText(ang.getNama());
+            txtAlamat.setText(ang.getAlamat());
+            txtNotelp.setText(ang.getNoHp());
+        }
+    }
+
     private void peringatan(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Validasi", JOptionPane.WARNING_MESSAGE);
+        showMessageDialog(this, pesan, "Validasi", WARNING_MESSAGE);
     }
 
     private boolean idSudahAda(String id) throws SQLException {
@@ -115,42 +141,88 @@ public class FormAnggota extends JFrame {
         return false;
     }
 
-    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnSimpanActionPerformed(ActionEvent evt) {
         try {
             AnggotaDAO dao = new AnggotaDAO();
             String id = txtId.getText().trim();
             String nama = txtNama.getText().trim();
             String alamat = txtAlamat.getText().trim();
             String noHp = txtNotelp.getText().trim();
-            if (id.isEmpty() || nama.isEmpty()) {
-                peringatan("ID Anggota dan Nama wajib diisi.");
-                return;
-            }
+            // if (id.isEmpty() || nama.isEmpty()) {
+            //     peringatan("ID Anggota dan Nama wajib diisi.");
+            //     return;
+            // }
             if (!noHp.isEmpty() && !noHp.matches("\\d{10,13}")) {
                 peringatan("No. HP harus berupa 10 sampai 13 digit angka.");
                 return;
             }
 
             if (idSudahAda(id)) {
-                peringatan("ID Anggota " + id + " sudah terdaftar.");
+                dao.update(new Anggota(id, nama, alamat, noHp));
+                showMessageDialog(this, "Update ID Anggota " + id + " sudah berhasil.");
+                setelahSimpan.run();
                 return;
             }
             int n = dao.tambah(new Anggota(id, nama, alamat, noHp));
-            JOptionPane.showMessageDialog(this, "Anggota berhasil disimpan ke Database: " + n);
+            showMessageDialog(this, "Anggota berhasil disimpan ke Database: " + n);
             bersihText();
             setelahSimpan.run();
         } catch (SQLException ex) {
             Logger.getLogger(FormAnggota.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan: " + ex.getMessage(),
-                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+            showMessageDialog(this, "Gagal menyimpan: " + ex.getMessage(),
+                    "Kesalahan Database", ERROR_MESSAGE);
         }
     }
 
-    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnResetActionPerformed(ActionEvent evt) {
         bersihText();
+        txtId.setEnabled(true);
+        txtId.requestFocus();
+        btnSimpan.setText("Keluar");
+        btnKeluar.setText("Simpan");
+        aktif(true);
     }
 
-    private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {
-        dispose();
+    private void btnKeluarActionPerformed(ActionEvent evt) {
+        AnggotaDAO listData = new AnggotaDAO();
+        String getId = txtId.getText();
+
+        if (btnKeluar.getName() == "Keluar"){
+            dispose();
+        } else {
+            try {
+                if (listData.Hapus(getId) > 0){
+                    showMessageDialog(null, "Hapus data anggota " + getId + " Berhasil di hapus");
+                    bersihText();
+                    aktif(false);
+                    txtId.setEnabled(true);
+                    txtId.requestFocus();
+                }
+            } catch (SQLException err) {
+                Logger.getLogger(FormAnggota.class.getName()).log(Level.SEVERE, null, err);
+        }
+        }
+    }
+
+    // Check ID tidak boleh kosong di form
+    private void checkId(KeyEvent evt){
+        AnggotaDAO listData = new AnggotaDAO();
+        String getId = txtId.getText();
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER){
+            if (getId.isEmpty()){
+                showMessageDialog(null, "ID Tidak Boleh Kosong");
+            } else {
+                try {
+                    if (idSudahAda(getId)){
+                        tampilkanDataAnggota(listData.ambilById(getId));
+                        txtId.setEnabled(false);
+                        btnSimpan.setText("Update");
+                        btnKeluar.setText("Hapus");
+                    }
+                } catch (SQLException err){
+                    Logger.getLogger(FormAnggota.class.getName()).log(Level.SEVERE, null, err);
+                }
+            }
+        }
     }
 }

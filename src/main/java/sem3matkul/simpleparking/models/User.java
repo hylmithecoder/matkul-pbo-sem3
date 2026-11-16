@@ -1,4 +1,4 @@
-package sem3matkul.pertemuan11.models;
+package sem3matkul.simpleparking.models;
 
 public class User {
     public int id;

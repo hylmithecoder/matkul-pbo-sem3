@@ -1,4 +1,4 @@
-package sem3matkul.pertemuan11.swing;
+package sem3matkul.simpleparking.swing;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;

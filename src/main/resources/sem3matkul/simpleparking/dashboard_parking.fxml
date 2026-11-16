@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="680.0" prefWidth="1020.0" spacing="16.0" styleClass="root" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sem3matkul.pertemuan11.controller.SimpleParking">
+<VBox prefHeight="680.0" prefWidth="1020.0" spacing="16.0" styleClass="root" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sem3matkul.simpleparking.controller.SimpleParking">
     <padding>
         <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
     </padding>
@@ -18,7 +18,7 @@
     <HBox alignment="CENTER_LEFT" spacing="12.0">
         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
             <HBox alignment="CENTER_LEFT" spacing="8.0">
-                <Label styleClass="title-large" text="Pertemuan 11: Sistem Parkir Sederhana" />
+                <Label styleClass="title-large" text="Sistem Parkir Sederhana" />
                 <Label styleClass="badge-tag" text="Semester 3" />
                 <Label styleClass="badge-active" text="Swing + JDBC" />
             </HBox>

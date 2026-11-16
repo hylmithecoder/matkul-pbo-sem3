@@ -39,6 +39,27 @@ public class AnggotaDAO {
         }
     }
 
+    public int update(Anggota a) throws SQLException {
+        String sql = "UPDATE anggota SET nama = ?, alamat = ?, no_hp = ? WHERE id_anggota = ?";
+        try (Connection conn = KoneksiDB.getKoneksi();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, a.getNama());
+            ps.setString(2, a.getAlamat());
+            ps.setString(3, a.getNoHp());
+            ps.setString(4, a.getIdAnggota());
+            return ps.executeUpdate();
+        }
+    }
+
+    public int Hapus(String getId) throws SQLException{
+        String sql = "DELETE FROM anggota WHERE id_anggota = ?";
+        try (Connection conn = KoneksiDB.getKoneksi();
+             PreparedStatement ps = conn.prepareStatement(sql)){
+                ps.setString(1, getId);
+                return ps.executeUpdate();
+             }
+    }
+
     public List<Anggota> semua() throws SQLException {
         List<Anggota> hasil = new ArrayList<>();
         String sql = "SELECT * FROM anggota ORDER BY id_anggota";
@@ -52,6 +73,25 @@ public class AnggotaDAO {
                         rs.getString("alamat"),
                         rs.getString("no_hp")));
             }
+        }
+        return hasil;
+    }
+
+    public List<Anggota> ambilById(String keyWord) throws SQLException {
+        List<Anggota> hasil = new ArrayList<>();
+        String sql = "SELECT * FROM anggota WHERE id_anggota = ?";
+        try (Connection conn = KoneksiDB.getKoneksi();
+             PreparedStatement ps = conn.prepareStatement(sql)){
+                ps.setString(1, keyWord);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        hasil.add(new Anggota(
+                                rs.getString("id_anggota"),
+                                rs.getString("nama"),
+                                rs.getString("alamat"),
+                                rs.getString("no_hp")));
+                    }
+             }
         }
         return hasil;
     }

@@ -1,10 +1,10 @@
-package sem3matkul.pertemuan11.handlers;
+package sem3matkul.simpleparking.handlers;
 
 import java.sql.*;
 import java.util.*;
 
 import sem3matkul.core.KoneksiDB;
-import sem3matkul.pertemuan11.models.User;
+import sem3matkul.simpleparking.models.User;
 
 public class UserHandler {
     public int tambah(User usr) throws SQLException {

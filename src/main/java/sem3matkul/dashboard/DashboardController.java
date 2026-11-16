@@ -83,10 +83,10 @@ public class DashboardController {
     }
 
     @FXML
-    private void handleBukaPertemuan11() {
+    private void handleBukaSimpleParking() {
         WindowManager.openWindow(
-                "/sem3matkul/pertemuan11/dashboard_parking.fxml",
-                "Pertemuan 11 - Sistem Parkir Sederhana",
+                "/sem3matkul/simpleparking/dashboard_parking.fxml",
+                "Sistem Parkir Sederhana",
                 1020,
                 680
         );

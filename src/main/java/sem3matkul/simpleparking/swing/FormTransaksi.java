@@ -1,9 +1,9 @@
-package sem3matkul.pertemuan11.swing;
+package sem3matkul.simpleparking.swing;
 
-import sem3matkul.pertemuan11.handlers.MemberHandler;
-import sem3matkul.pertemuan11.handlers.TransaksiHandler;
-import sem3matkul.pertemuan11.models.Member;
-import sem3matkul.pertemuan11.models.Transaksi;
+import sem3matkul.simpleparking.handlers.MemberHandler;
+import sem3matkul.simpleparking.handlers.TransaksiHandler;
+import sem3matkul.simpleparking.models.Member;
+import sem3matkul.simpleparking.models.Transaksi;
 
 import javax.swing.*;
 import java.awt.event.WindowAdapter;

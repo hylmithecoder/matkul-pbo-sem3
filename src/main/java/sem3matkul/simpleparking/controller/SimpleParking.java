@@ -1,4 +1,4 @@
-package sem3matkul.pertemuan11.controller;
+package sem3matkul.simpleparking.controller;
 
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -8,15 +8,15 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import sem3matkul.core.KoneksiDB;
-import sem3matkul.pertemuan11.handlers.MemberHandler;
-import sem3matkul.pertemuan11.handlers.TransaksiHandler;
-import sem3matkul.pertemuan11.handlers.UserHandler;
-import sem3matkul.pertemuan11.models.Member;
-import sem3matkul.pertemuan11.models.Transaksi;
-import sem3matkul.pertemuan11.models.User;
-import sem3matkul.pertemuan11.swing.FormMember;
-import sem3matkul.pertemuan11.swing.FormTransaksi;
-import sem3matkul.pertemuan11.swing.FormUser;
+import sem3matkul.simpleparking.handlers.MemberHandler;
+import sem3matkul.simpleparking.handlers.TransaksiHandler;
+import sem3matkul.simpleparking.handlers.UserHandler;
+import sem3matkul.simpleparking.models.Member;
+import sem3matkul.simpleparking.models.Transaksi;
+import sem3matkul.simpleparking.models.User;
+import sem3matkul.simpleparking.swing.FormMember;
+import sem3matkul.simpleparking.swing.FormTransaksi;
+import sem3matkul.simpleparking.swing.FormUser;
 import sem3matkul.pertemuan7.model.HandlerSwing;
 
 import java.sql.SQLException;
@@ -27,7 +27,7 @@ import java.util.function.Function;
 /** Panel JavaFX untuk membuka form Swing dan menampilkan isi tabel. */
 public class SimpleParking {
 
-    private static final String SKEMA_PARKIR = "/sem3matkul/pertemuan11/scheme/parkir.sql";
+    private static final String SKEMA_PARKIR = "/sem3matkul/simpleparking/scheme/parkir.sql";
 
     @FXML private Label lblStatusMessage;
     @FXML private Label lblJumlahAktif;

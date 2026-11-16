@@ -4,10 +4,16 @@ import sem3matkul.pertemuan10.dao.BukuDAO;
 import sem3matkul.pertemuan10.model.Buku;
 
 import javax.swing.*;
+import javax.swing.event.*;
 import java.awt.*;
+import java.awt.event.*;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.concurrent.Callable;
+import static javax.swing.JOptionPane.*;
 
 /** Tugas Mandiri Pertemuan 10: input data ke tabel buku. */
 public class FormBuku extends JFrame {
@@ -68,8 +74,23 @@ public class FormBuku extends JFrame {
         tombol.add(btnKeluar);
 
         btnSimpan.addActionListener(e -> simpan());
-        btnReset.addActionListener(e -> bersihText());
+        btnReset.addActionListener(e -> btnResetAction());
         btnKeluar.addActionListener(e -> dispose());
+
+        KeyAdapter enterCekJudul = new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                checkJudul(e);
+            }
+        };
+
+        txtNama.addKeyListener(enterCekJudul);
+        txtPenulis.addKeyListener(enterCekJudul);
+
+        BukuDAO lastData = new BukuDAO();
+
+        pasangSaran(txtNama, lastData::daftarJudul);
+        pasangSaran(txtPenulis, lastData::daftarPenulis);
 
         add(form, BorderLayout.CENTER);
         add(tombol, BorderLayout.SOUTH);
@@ -101,8 +122,25 @@ public class FormBuku extends JFrame {
         txtStok.setText("");
     }
 
+    public void aktif(boolean kondisi) {
+        txtNama.setEnabled(kondisi);
+        txtPenulis.setEnabled(kondisi);
+        txtTipe.setEnabled(kondisi);
+        txtGenre.setEnabled(kondisi);
+        txtStok.setEnabled(kondisi);
+    }
+
+    private void btnResetAction() {
+        bersihText();
+        txtNama.setEnabled(true);
+        txtNama.requestFocus();
+        btnSimpan.setText("Simpan");
+        btnKeluar.setText("Keluar");
+        aktif(true);
+    }
+
     private void peringatan(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Validasi", JOptionPane.WARNING_MESSAGE);
+        showMessageDialog(this, pesan, "Validasi", WARNING_MESSAGE);
     }
 
     private void simpan() {
@@ -124,17 +162,121 @@ public class FormBuku extends JFrame {
         try {
             BukuDAO dao = new BukuDAO();
             if (dao.cariByJudulPenulis(nama, penulis)) {
-                peringatan("Buku \"" + nama + "\" karya " + penulis + " sudah terdaftar.");
+                int n = dao.update(new Buku(nama, penulis, tipe, genre, Integer.parseInt(stokTeks)));
+                showMessageDialog(this, "Buku "+ nama +" berhasil diedit ke Database: " + n);
+                setelahSimpan.run();
                 return;
             }
             int n = dao.tambah(new Buku(nama, penulis, tipe, genre, Integer.parseInt(stokTeks)));
-            JOptionPane.showMessageDialog(this, "Buku berhasil disimpan ke Database: " + n);
+            showMessageDialog(this, "Buku berhasil disimpan ke Database: " + n);
             bersihText();
             setelahSimpan.run();
         } catch (SQLException ex) {
             Logger.getLogger(FormBuku.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan: " + ex.getMessage(),
-                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+            showMessageDialog(this, "Gagal menyimpan: " + ex.getMessage(),
+                    "Kesalahan Database", ERROR_MESSAGE);
         }
     }
+
+    private boolean judulSudahAda(String judul, String penulis) throws SQLException {
+        BukuDAO dao = new BukuDAO();
+
+        if (dao.cariByJudulPenulis(judul, penulis)) {
+            return true;
+        }
+        return false;
+    }
+
+    public void tampilkanDataBuku(List<Buku> listBuku) {
+        for (Buku b: listBuku){
+            txtTipe.setText(b.getTipe());
+            txtGenre.setText(b.getGenre());
+            txtStok.setText(String.valueOf(b.getStok()));
+        }
+    }
+
+    // Check Judul dan penulis buku tidak boleh kosong di form
+    private void checkJudul(KeyEvent evt){
+        BukuDAO listData = new BukuDAO();
+        String getJudul = txtNama.getText();
+        String getPenulis = txtPenulis.getText();
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER){
+            if (getJudul.isEmpty()){
+                showMessageDialog(null, "Judul Tidak Boleh Kosong");
+            }
+            if (getPenulis.isEmpty()){
+                showMessageDialog(null, "Penulis Tidak Boleh Kosong");
+            }
+            else {
+                try {
+                    if (judulSudahAda(getJudul, getPenulis)){
+                        tampilkanDataBuku(listData.ambilByJudulPenulis(getJudul, getPenulis));
+                        txtNama.setEnabled(false);
+                        txtPenulis.setEnabled(false);
+                        btnSimpan.setText("Update");
+                        btnKeluar.setText("Hapus");
+                    }
+                } catch (SQLException err){
+                    Logger.getLogger(FormBuku.class.getName()).log(Level.SEVERE, null, err);
+                }
+            }
+        }
+    }
+
+    private void pasangSaran(JTextField field, Callable<List<String>> sumber) {
+        DefaultListModel<String> model = new DefaultListModel<>();
+        JList<String> list = new JList<>(model);
+        JPopupMenu popup = new JPopupMenu();
+        popup.setFocusable(false);                 // penting: biar fokus tetap di field
+        popup.add(new JScrollPane(list));
+
+        List<String> semua = new ArrayList<>();
+
+        Runnable saring = () -> {
+            model.clear();
+            String ketik = field.getText().toLowerCase();
+            for (String s : semua) {
+                if (s.toLowerCase().contains(ketik)) model.addElement(s);
+            }
+            if (model.isEmpty()) { popup.setVisible(false); return; }
+            list.setVisibleRowCount(Math.min(model.size(), 6));
+            popup.setPopupSize(field.getWidth(), list.getPreferredScrollableViewportSize().height + 4);
+            if (field.isShowing()) popup.show(field, 0, field.getHeight());
+        };
+
+        // 1) saat fokus → ambil data dari DB lalu tampilkan
+        field.addFocusListener(new FocusAdapter() {
+            @Override public void focusGained(FocusEvent e) {
+                try {
+                    semua.clear();
+                    semua.addAll(sumber.call());
+                    saring.run();
+                } catch (Exception ex) {
+                    Logger.getLogger(FormBuku.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            @Override public void focusLost(FocusEvent e) {
+                popup.setVisible(false);
+            }
+        });
+
+        // 2) saat mengetik → saring ulang
+        field.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e)  { if (field.hasFocus()) SwingUtilities.invokeLater(saring); }
+            public void removeUpdate(DocumentEvent e)  { if (field.hasFocus()) SwingUtilities.invokeLater(saring); }
+            public void changedUpdate(DocumentEvent e) { }
+        });
+
+        // 3) klik salah satu item → isi ke field
+        list.addMouseListener(new MouseAdapter() {
+            @Override public void mousePressed(MouseEvent e) {
+                int i = list.locationToIndex(e.getPoint());
+                if (i >= 0) {
+                    field.setText(model.get(i));
+                    popup.setVisible(false);
+                }
+            }
+        });
+    }
+
 }
