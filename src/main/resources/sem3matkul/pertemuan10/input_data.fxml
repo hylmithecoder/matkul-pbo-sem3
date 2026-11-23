@@ -40,6 +40,8 @@
             </VBox>
             <Button text="🚀 Buka Form Buku" onAction="#handleBukaFormBuku"
                     styleClass="btn, btn-primary" minWidth="185.0"/>
+            <Button text="🚀 Buka Form Pinjam Buku" onAction="#handleBukaFormPinjamBuku"
+                    styleClass="btn, btn-primary" minWidth="185.0"/>
         </HBox>
     </HBox>
 
@@ -56,6 +58,9 @@
             </Tab>
             <Tab text="Buku">
                 <TableView fx:id="tblBuku"/>
+            </Tab>
+            <Tab text="Peminjaman">
+                <TableView fx:id="tblPinjam"/>
             </Tab>
         </TabPane>
         <Label fx:id="lblStatusMessage" text="Memuat data..." styleClass="subtitle" wrapText="true"/>

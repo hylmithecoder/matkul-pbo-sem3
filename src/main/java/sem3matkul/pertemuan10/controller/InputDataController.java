@@ -14,8 +14,13 @@ import sem3matkul.pertemuan10.model.Anggota;
 import sem3matkul.pertemuan10.model.Buku;
 import sem3matkul.pertemuan10.swing.FormAnggota;
 import sem3matkul.pertemuan10.swing.FormBuku;
+import sem3matkul.pertemuan10.swing.FormPinjamBuku;
 import sem3matkul.pertemuan7.model.HandlerSwing;
+import sem3matkul.pertemuan10.dao.PinjamDAO;
+import sem3matkul.pertemuan10.model.Pinjam;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -28,6 +33,9 @@ public class InputDataController {
     @FXML private Label lblJumlahAktif;
     @FXML private TableView<Anggota> tblAnggota;
     @FXML private TableView<Buku> tblBuku;
+    @FXML private TableView<Pinjam> tblPinjam;
+
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     private final HandlerSwing handlerSwing = new HandlerSwing(this::onStatusSwing);
 
@@ -45,10 +53,22 @@ public class InputDataController {
         tblBuku.getColumns().add(kolom("Genre", Buku::getGenre));
         tblBuku.getColumns().add(kolom("Stok", Buku::getStok));
 
+        tblPinjam.getColumns().add(kolom("ID", Pinjam::getId));
+        tblPinjam.getColumns().add(kolom("ID Anggota", Pinjam::getIdAnggota));
+        tblPinjam.getColumns().add(kolom("Nama Anggota", p -> p.getNamaSiswa() == null ? "-" : p.getNamaSiswa()));
+        tblPinjam.getColumns().add(kolom("Judul Buku", p -> p.getNamaBuku() == null ? "-" : p.getNamaBuku()));
+        tblPinjam.getColumns().add(kolom("Tgl Pinjam", p -> formatTgl(p.getTanggalPinjam())));
+        tblPinjam.getColumns().add(kolom("Tgl Kembali", p -> formatTgl(p.getTanggalKembali())));
+
+        tblPinjam.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tblAnggota.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tblBuku.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         muatData(true);
+    }
+
+    private static String formatTgl(LocalDate tgl) {
+        return tgl == null ? "-" : tgl.format(FMT);
     }
 
     private static <T, V> TableColumn<T, V> kolom(String judul, Function<T, V> nilai) {
@@ -71,6 +91,12 @@ public class InputDataController {
     }
 
     @FXML
+    private void handleBukaFormPinjamBuku() {
+        handlerSwing.bukaAtauFokus("P10FormPinjamBuku", "Form Pinjam Buku",
+                () -> new FormPinjamBuku(() -> muatData(false)));
+    }
+
+    @FXML
     private void handleTutupSemuaSwing() {
         handlerSwing.tutupSemuaSwing();
     }
@@ -80,7 +106,7 @@ public class InputDataController {
         muatData(false);
     }
 
-    private record DataTabel(List<Anggota> anggota, List<Buku> buku) {
+    private record DataTabel(List<Anggota> anggota, List<Buku> buku, List<Pinjam> pinjam) {
     }
 
     /** Query berjalan di luar JavaFX Application Thread agar UI tidak membeku. */
@@ -90,7 +116,7 @@ public class InputDataController {
                 if (siapkanTabel) {
                     KoneksiDB.siapkanTabel();
                 }
-                return new DataTabel(new AnggotaDAO().semua(), new BukuDAO().semua());
+                return new DataTabel(new AnggotaDAO().semua(), new BukuDAO().semua(), new PinjamDAO().semua());
             } catch (SQLException e) {
                 throw new IllegalStateException(e.getMessage(), e);
             }
@@ -101,8 +127,10 @@ public class InputDataController {
             }
             tblAnggota.setItems(FXCollections.observableArrayList(data.anggota()));
             tblBuku.setItems(FXCollections.observableArrayList(data.buku()));
+            tblPinjam.setItems(FXCollections.observableArrayList(data.pinjam()));
             lblStatusMessage.setText("✅ Data dimuat: " + data.anggota().size() + " anggota, "
-                    + data.buku().size() + " buku.");
+                    + data.buku().size() + " buku, " + data.pinjam().size() + " peminjaman.");
+
         }));
     }
 
