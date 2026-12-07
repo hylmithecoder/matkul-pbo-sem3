@@ -7,13 +7,14 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import sem3matkul.core.KoneksiDB;
+import sem3matkul.simpleparking.koneksi.KoneksiParkir;
 import sem3matkul.simpleparking.handlers.MemberHandler;
 import sem3matkul.simpleparking.handlers.TransaksiHandler;
 import sem3matkul.simpleparking.handlers.UserHandler;
 import sem3matkul.simpleparking.models.Member;
 import sem3matkul.simpleparking.models.Transaksi;
 import sem3matkul.simpleparking.models.User;
+import sem3matkul.simpleparking.swing.FormKasir;
 import sem3matkul.simpleparking.swing.FormMember;
 import sem3matkul.simpleparking.swing.FormTransaksi;
 import sem3matkul.simpleparking.swing.FormUser;
@@ -101,6 +102,12 @@ public class SimpleParking {
     }
 
     @FXML
+    private void handleBukaFormKasir() {
+        handlerSwing.bukaAtauFokus("P11FormKasir", "Form Kasir",
+                () -> new FormKasir(() -> muatData(false)));
+    }
+
+    @FXML
     private void handleTutupSemuaSwing() {
         handlerSwing.tutupSemuaSwing();
     }
@@ -118,7 +125,7 @@ public class SimpleParking {
         CompletableFuture.supplyAsync(() -> {
             try {
                 if (siapkanTabel) {
-                    KoneksiDB.siapkanTabel(SKEMA_PARKIR);
+                    KoneksiParkir.DB.siapkanTabel(SKEMA_PARKIR);
                 }
                 return new DataTabel(new UserHandler().semua(), new MemberHandler().semua(),
                         new TransaksiHandler().semua());

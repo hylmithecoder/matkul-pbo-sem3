@@ -7,21 +7,27 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/** Koneksi database bersama, memakai konfigurasi dari {@link Database}. */
+/**
+ * Koneksi database per modul, memakai konfigurasi dari {@link Database}.
+ * Contoh: {@code new KoneksiDB("db_system_parking")}.
+ */
 public final class KoneksiDB {
 
-    private KoneksiDB() {
+    private final Database database;
+
+    public KoneksiDB(String namaDatabase) {
+        this.database = new Database(namaDatabase);
     }
 
-    public static Connection getKoneksi() throws SQLException {
-        return Database.connect();
+    public Connection getKoneksi() throws SQLException {
+        return database.connect();
     }
 
     /**
      * Menjalankan berkas skema dari resources, tanpa menghapus data lama.
      * Setiap perintah di berkas skema dipisahkan titik koma.
      */
-    public static void siapkanTabel(String resourceSkema) throws SQLException {
+    public void siapkanTabel(String resourceSkema) throws SQLException {
         try (Connection conn = getKoneksi(); Statement st = conn.createStatement()) {
             for (String perintah : bacaSkema(resourceSkema).split(";")) {
                 if (!perintah.isBlank()) {

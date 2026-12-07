@@ -4,14 +4,14 @@ import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.*;
 
-import sem3matkul.core.KoneksiDB;
+import sem3matkul.simpleparking.koneksi.KoneksiParkir;
 import sem3matkul.simpleparking.models.Transaksi;
 
 public class TransaksiHandler {
     public int tambah(Transaksi t) throws SQLException {
         String sql = "INSERT INTO tbl_transaksi (no_tiket, plat_no, mobil, masuk_parkir, keluar_parkir, id_member) "
                 + "VALUES (?,?,?,?,?,?)";
-        try (Connection conn = KoneksiDB.getKoneksi();
+        try (Connection conn = KoneksiParkir.DB.getKoneksi();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             isiKolom(ps, t);
             return ps.executeUpdate();
@@ -19,9 +19,28 @@ public class TransaksiHandler {
     }
 
     public List<Transaksi> semua() throws SQLException {
+        return ambil("SELECT * FROM tbl_transaksi ORDER BY id");
+    }
+
+    /** Kendaraan yang sudah masuk tetapi belum keluar, yang paling lama parkir lebih dulu. */
+    public List<Transaksi> masihParkir() throws SQLException {
+        return ambil("SELECT * FROM tbl_transaksi WHERE keluar_parkir IS NULL ORDER BY masuk_parkir, id");
+    }
+
+    /** Mencatat waktu keluar. Mengembalikan 0 bila tiket sudah keluar atau sudah dihapus. */
+    public int keluarkan(int id, LocalDateTime keluar) throws SQLException {
+        String sql = "UPDATE tbl_transaksi SET keluar_parkir = ? WHERE id = ? AND keluar_parkir IS NULL";
+        try (Connection conn = KoneksiParkir.DB.getKoneksi();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, keluar);
+            ps.setInt(2, id);
+            return ps.executeUpdate();
+        }
+    }
+
+    private List<Transaksi> ambil(String sql) throws SQLException {
         List<Transaksi> hasil = new ArrayList<>();
-        String sql = "SELECT * FROM tbl_transaksi ORDER BY id";
-        try (Connection conn = KoneksiDB.getKoneksi();
+        try (Connection conn = KoneksiParkir.DB.getKoneksi();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -41,7 +60,7 @@ public class TransaksiHandler {
     public int ubah(Transaksi t) throws SQLException {
         String sql = "UPDATE tbl_transaksi SET no_tiket = ?, plat_no = ?, mobil = ?, masuk_parkir = ?, "
                 + "keluar_parkir = ?, id_member = ? WHERE id = ?";
-        try (Connection conn = KoneksiDB.getKoneksi();
+        try (Connection conn = KoneksiParkir.DB.getKoneksi();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             isiKolom(ps, t);
             ps.setInt(7, t.id);
@@ -51,7 +70,7 @@ public class TransaksiHandler {
 
     public int hapus(int id) throws SQLException {
         String sql = "DELETE FROM tbl_transaksi WHERE id = ?";
-        try (Connection conn = KoneksiDB.getKoneksi();
+        try (Connection conn = KoneksiParkir.DB.getKoneksi();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
             return ps.executeUpdate();

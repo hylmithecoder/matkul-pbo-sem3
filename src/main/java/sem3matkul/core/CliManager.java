@@ -53,8 +53,9 @@ public class CliManager {
                 try {
                     switch (dbAksi) {
                         case 1:
-                            try (Connection conn = Database.connect()) {
-                                Log.println("✅ Berhasil terhubung ke database: " + Database.getUrl());
+                            Database database = new Database();
+                            try (Connection conn = database.connect()) {
+                                Log.println("✅ Berhasil terhubung ke database: " + database.getUrl());
                             }
                             break;
                         case 2:

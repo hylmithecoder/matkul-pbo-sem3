@@ -1,26 +1,29 @@
 package sem3matkul.core;
 
 import io.github.cdimascio.dotenv.Dotenv;
-import sem3matkul.pertemuan5.DbInitializer;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Koneksi Database MariaDB / MySQL untuk Pertemuan 5.
- * Mendukung konfigurasi via .env dan fallback ke konfigurasi lokal default.
+ * Koneksi Database MariaDB / MySQL yang dipakai bersama antar modul.
+ * Host, port, user, dan password dibaca dari .env (atau default lokal),
+ * sedangkan nama database bisa dibedakan tiap modul lewat constructor.
  */
 public class Database {
 
-    private static String url;
-    private static String user;
-    private static String pass;
+    private final String url;
+    private final String user;
+    private final String pass;
 
-    static {
-        loadConfig();
+    /** Memakai database dari DB_NAME / DB_URL, default "perpustakaan". */
+    public Database() {
+        this(null);
     }
 
-    private static void loadConfig() {
+    /** Memakai database tertentu; namaDatabase mengalahkan DB_NAME dan nama database di DB_URL. */
+    public Database(String namaDatabase) {
+        boolean namaDitentukan = namaDatabase != null && !namaDatabase.isBlank();
         Dotenv dotenv = null;
         try {
             dotenv = Dotenv.configure().ignoreIfMissing().load();
@@ -29,14 +32,16 @@ public class Database {
 
         String dbHost = getEnvOrDefault(dotenv, "DB_HOST", "localhost");
         String dbPort = getEnvOrDefault(dotenv, "DB_PORT", "3306");
-        String dbName = getEnvOrDefault(dotenv, "DB_NAME", "perpustakaan");
+        String dbName = namaDitentukan ? namaDatabase : getEnvOrDefault(dotenv, "DB_NAME", "perpustakaan");
 
         user = getEnvOrDefault(dotenv, "DB_USER", "root");
         pass = getEnvOrDefault(dotenv, "DB_PASS", "");
 
         String customUrl = getEnvOrDefault(dotenv, "DB_URL", null);
         if (customUrl != null && !customUrl.isBlank()) {
-            url = customUrl;
+            url = namaDitentukan
+                    ? customUrl.replaceFirst("^(jdbc:[^/]+//[^/?]+)(/[^?]*)?", "$1/" + namaDatabase)
+                    : customUrl;
         } else {
             url = String.format("jdbc:mysql://%s:%s/%s?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta",
                     dbHost, dbPort, dbName);
@@ -60,7 +65,7 @@ public class Database {
     /**
      * Membuka koneksi baru ke database.
      */
-    public static Connection connect() throws SQLException {
+    public Connection connect() throws SQLException {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
@@ -69,37 +74,11 @@ public class Database {
         return DriverManager.getConnection(url, user, pass);
     }
 
-    public static String getUrl() {
+    public String getUrl() {
         return url;
     }
 
-    public static String getUser() {
+    public String getUser() {
         return user;
-    }
-
-    /**
-     * Helper cepat untuk menginisialisasi tabel skema.
-     */
-    public static void init() throws SQLException {
-        DbInitializer.initDatabase();
-    }
-
-    /**
-     * Helper cepat untuk mereset dan membuat ulang tabel skema perpustakaan.
-     */
-    public static void rescheme(boolean seedDummyData) throws SQLException {
-        DbInitializer.rescheme(seedDummyData);
-    }
-
-    public static void main(String[] args) {
-        System.out.println("[Database Test Runner]");
-        try (Connection conn = connect()) {
-            System.out.println("✅ Terhubung ke database: " + url);
-            DbInitializer.initDatabase();
-            DbInitializer.printTableStatus();
-        } catch (SQLException e) {
-            System.err.println("❌ Kesalahan database: " + e.getMessage());
-            e.printStackTrace();
-        }
     }
 }

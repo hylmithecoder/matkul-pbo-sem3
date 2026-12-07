@@ -28,27 +28,34 @@
     </HBox>
 
     <HBox spacing="12.0">
-        <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="meeting-card" HBox.hgrow="ALWAYS">
-            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+        <VBox prefWidth="230.0" spacing="12.0" styleClass="meeting-card" HBox.hgrow="ALWAYS">
+            <VBox spacing="4.0" VBox.vgrow="ALWAYS">
                 <Label styleClass="title-medium" text="Form User" />
                 <Label styleClass="subtitle" text="Praktikum: input ke tabel user" wrapText="true" />
             </VBox>
             <Button minWidth="90.0" onAction="#handleBukaFormUser" styleClass="btn, btn-primary" text="🚀 Buka" />
-        </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="meeting-card" HBox.hgrow="ALWAYS">
-            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+        </VBox>
+        <VBox prefWidth="230.0" spacing="12.0" styleClass="meeting-card" HBox.hgrow="ALWAYS">
+            <VBox spacing="4.0" VBox.vgrow="ALWAYS">
                 <Label styleClass="title-medium" text="Form Member" />
                 <Label styleClass="subtitle" text="Praktikum: input ke tabel member" wrapText="true" />
             </VBox>
             <Button minWidth="90.0" onAction="#handleBukaFormMember" styleClass="btn, btn-primary" text="🚀 Buka" />
-        </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="meeting-card" HBox.hgrow="ALWAYS">
-            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+        </VBox>
+        <VBox prefWidth="230.0" spacing="12.0" styleClass="meeting-card" HBox.hgrow="ALWAYS">
+            <VBox spacing="4.0" VBox.vgrow="ALWAYS">
                 <Label styleClass="title-medium" text="Form Transaksi" />
                 <Label styleClass="subtitle" text="Praktikum: input ke tabel transaksi" wrapText="true" />
             </VBox>
             <Button minWidth="90.0" onAction="#handleBukaFormTrx" styleClass="btn, btn-primary" text="🚀 Buka" />
-        </HBox>
+        </VBox>
+        <VBox prefWidth="230.0" spacing="12.0" styleClass="meeting-card" HBox.hgrow="ALWAYS">
+            <VBox spacing="4.0" VBox.vgrow="ALWAYS">
+                <Label styleClass="title-medium" text="Form Kasir" />
+                <Label styleClass="subtitle" text="Proses kendaraan yang belum keluar" wrapText="true" />
+            </VBox>
+            <Button minWidth="90.0" onAction="#handleBukaFormKasir" styleClass="btn, btn-primary" text="🚀 Buka" />
+        </VBox>
     </HBox>
 
     <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
