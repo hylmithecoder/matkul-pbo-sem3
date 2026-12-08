@@ -86,9 +86,9 @@ public class DashboardController {
     private void handleBukaSimpleParking() {
         WindowManager.openWindow(
                 "/sem3matkul/simpleparking/dashboard_parking.fxml",
-                "Sistem Parkir Sederhana",
-                1020,
-                680
+                "SimpleParking - Sistem Parkir Sederhana",
+                1180,
+                740
         );
     }
 

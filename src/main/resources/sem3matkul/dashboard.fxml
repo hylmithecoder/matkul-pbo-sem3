@@ -123,7 +123,7 @@
                             <Label text="Sistem Parkir Sederhana" styleClass="title-medium"/>
                             <Label text="Aktif" styleClass="badge-active"/>
                         </HBox>
-                        <Label text="Materi: CRUD User, Member, dan Transaksi parkir dengan form Swing dan database MariaDB." styleClass="subtitle"/>
+                        <Label text="Materi: Dashboard manajemen parkir dengan sidebar navigasi (Overview, Kasir, Transaksi, Member, User) + database MariaDB." styleClass="subtitle"/>
                     </VBox>
                     <Button text="🚀 Buka Window" onAction="#handleBukaSimpleParking" styleClass="btn, btn-primary"/>
                 </HBox>
