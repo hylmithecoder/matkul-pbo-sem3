@@ -6,6 +6,7 @@ import sem3matkul.simpleparking.models.Member;
 import sem3matkul.simpleparking.models.Transaksi;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.sql.SQLException;
@@ -31,6 +32,8 @@ public class FormTransaksi extends FormCrud<Transaksi> {
     private final JTextField txtMobil = new JTextField(28);
     private final JTextField txtMasuk = new JTextField(28);
     private final JTextField txtKeluar = new JTextField(28);
+    private final JTextField txtPembayaran = new JTextField(22);
+    private final JButton btnHitung = new JButton("Hitung");
     private final JComboBox<Member> cmbMember = new JComboBox<>();
 
     private final TransaksiHandler handler = new TransaksiHandler();
@@ -41,14 +44,25 @@ public class FormTransaksi extends FormCrud<Transaksi> {
     }
 
     public FormTransaksi(Runnable setelahUbah) {
-        super("Transaksi", new String[]{"ID", "No Tiket", "Plat No", "Mobil", "Masuk", "Keluar", "ID Member"},
+        super("Transaksi",
+                new String[]{"ID", "No Tiket", "Plat No", "Mobil", "Masuk", "Keluar", "Pembayaran", "ID Member"},
                 setelahUbah);
+
+        JPanel panelBayar = new JPanel(new BorderLayout(6, 0));
+        panelBayar.add(txtPembayaran, BorderLayout.CENTER);
+        panelBayar.add(btnHitung, BorderLayout.EAST);
+
         tambahBaris("No Tiket", txtNoTiket);
         tambahBaris("Plat No", txtPlat);
         tambahBaris("Mobil", txtMobil);
         tambahBaris("Masuk (yyyy-MM-dd HH:mm)", txtMasuk);
         tambahBaris("Keluar (kosong = masih parkir)", txtKeluar);
-        tambahBaris("Member", cmbMember);
+        tambahBaris("Member (Rp 0)", cmbMember);
+        tambahBaris("Pembayaran (Rp)", panelBayar);
+
+        cmbMember.addActionListener(e -> perbaruiStatusPembayaran());
+        btnHitung.addActionListener(e -> hitungTarifOtomatis());
+
         muatMember();
         selesaikan();
 
@@ -59,6 +73,41 @@ public class FormTransaksi extends FormCrud<Transaksi> {
                 muatMember();
             }
         });
+    }
+
+    private void perbaruiStatusPembayaran() {
+        Member m = (Member) cmbMember.getSelectedItem();
+        boolean adalahMember = m != null && m != BUKAN_MEMBER;
+        txtPembayaran.setEnabled(!adalahMember);
+        btnHitung.setEnabled(!adalahMember);
+        if (adalahMember) {
+            txtPembayaran.setText("0");
+            if (txtPlat.getText().trim().isEmpty()) {
+                txtPlat.setText(m.plat_no);
+            }
+            if (txtMobil.getText().trim().isEmpty()) {
+                txtMobil.setText(m.mobil);
+            }
+        }
+    }
+
+    private void hitungTarifOtomatis() {
+        Member m = (Member) cmbMember.getSelectedItem();
+        if (m != null && m != BUKAN_MEMBER) {
+            txtPembayaran.setText("0");
+            return;
+        }
+        try {
+            LocalDateTime masuk = bacaWaktu("Waktu masuk", wajib("Waktu masuk", txtMasuk));
+            String teksKeluar = txtKeluar.getText().trim();
+            LocalDateTime keluar = teksKeluar.isEmpty() ? LocalDateTime.now() : bacaWaktu("Waktu keluar", teksKeluar);
+            if (keluar.isBefore(masuk)) {
+                throw new IllegalArgumentException("Waktu keluar tidak boleh sebelum waktu masuk.");
+            }
+            txtPembayaran.setText(String.valueOf(Transaksi.hitungTarif(masuk, keluar, null)));
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validasi", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private void muatMember() {
@@ -82,6 +131,7 @@ public class FormTransaksi extends FormCrud<Transaksi> {
                 cmbMember.setSelectedIndex(i);
             }
         }
+        perbaruiStatusPembayaran();
     }
 
     @Override
@@ -91,7 +141,8 @@ public class FormTransaksi extends FormCrud<Transaksi> {
 
     @Override
     protected Object[] keBaris(Transaksi t) {
-        return new Object[]{t.id, t.no_tiket, t.plat_no, t.mobil, t.masukTeks(), t.keluarTeks(), t.memberTeks()};
+        return new Object[]{t.id, t.no_tiket, t.plat_no, t.mobil, t.masukTeks(), t.keluarTeks(),
+                t.pembayaranTeks(), t.memberTeks()};
     }
 
     @Override
@@ -102,6 +153,7 @@ public class FormTransaksi extends FormCrud<Transaksi> {
         txtMasuk.setText(t.masukTeks());
         txtKeluar.setText(t.keluar_parkir == null ? "" : t.keluarTeks());
         pilihMember(t.id_member);
+        txtPembayaran.setText(String.valueOf(t.id_member != null ? 0 : t.pembayaran));
     }
 
     @Override
@@ -112,6 +164,7 @@ public class FormTransaksi extends FormCrud<Transaksi> {
         txtMobil.setText("");
         txtMasuk.setText(sekarang.format(Transaksi.FORMAT_WAKTU));
         txtKeluar.setText("");
+        txtPembayaran.setText("0");
         pilihMember(null);
     }
 
@@ -128,7 +181,25 @@ public class FormTransaksi extends FormCrud<Transaksi> {
         }
         Member member = (Member) cmbMember.getSelectedItem();
         Integer idMember = member == null || member == BUKAN_MEMBER ? null : member.id;
-        return new Transaksi(noTiket, plat, mobil, masuk, keluar, idMember);
+        int pembayaran = 0;
+        if (idMember == null) {
+            String teksBayar = txtPembayaran.getText().trim();
+            if (!teksBayar.isEmpty()) {
+                try {
+                    pembayaran = Integer.parseInt(teksBayar);
+                } catch (NumberFormatException ex) {
+                    throw new IllegalArgumentException("Pembayaran harus berupa angka bulat (Rp).");
+                }
+                if (pembayaran < 0) {
+                    throw new IllegalArgumentException("Pembayaran tidak boleh negatif.");
+                }
+            }
+            // Non-member yang sudah keluar tidak boleh Rp 0 -> hitung tarif otomatis bila masih 0/kosong
+            if (keluar != null && pembayaran == 0) {
+                pembayaran = Transaksi.hitungTarif(masuk, keluar, null);
+            }
+        }
+        return new Transaksi(noTiket, plat, mobil, masuk, keluar, pembayaran, idMember);
     }
 
     private static LocalDateTime bacaWaktu(String label, String teks) {

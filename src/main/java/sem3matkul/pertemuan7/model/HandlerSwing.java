@@ -99,8 +99,10 @@ public class HandlerSwing {
             frame.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosed(WindowEvent e) {
-                    activeFrames.remove(key, frame);
-                    notifyStatus("❎ Jendela ditutup: " + label, activeFrames.size());
+                    // false bila sudah dikeluarkan lewat tutupSemuaSwing/bukaUlang, statusnya sudah dikabarkan di sana
+                    if (activeFrames.remove(key, frame)) {
+                        notifyStatus("❎ Jendela ditutup: " + label, activeFrames.size());
+                    }
                 }
             });
 
@@ -110,6 +112,17 @@ public class HandlerSwing {
             frame.requestFocus();
             notifyStatus("✅ Berhasil membuka: " + label, activeFrames.size());
         });
+    }
+
+    /** Menutup jendela lama dengan key yang sama lalu membuka yang baru, misalnya laporan dengan data terkini. */
+    public void bukaUlang(String key, String label, Supplier<JFrame> frameSupplier) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame lama = activeFrames.remove(key);
+            if (lama != null) {
+                lama.dispose();
+            }
+        });
+        bukaAtauFokus(key, label, frameSupplier);
     }
 
     private static void initLookAndFeel() {

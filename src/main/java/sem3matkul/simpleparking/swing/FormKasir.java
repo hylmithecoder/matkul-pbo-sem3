@@ -19,7 +19,7 @@ import java.util.logging.Logger;
 
 /**
  * Form kasir: menampilkan kendaraan yang sudah masuk tetapi belum keluar.
- * Kendaraan masuk dicatat dari {@link FormTransaksi}; di sini hanya memproses keluarnya.
+ * Kendaraan masuk dicatat dari {@link FormTransaksi}; di sini memproses keluar sekaligus pembayaran.
  */
 public class FormKasir extends JFrame {
 
@@ -27,7 +27,8 @@ public class FormKasir extends JFrame {
     private final JLabel lblJumlah = new JLabel();
     private final JButton btnKeluarkan = new JButton("Proses Keluar");
     private final DefaultTableModel modelTabel = new DefaultTableModel(
-            new String[]{"ID", "No Tiket", "Plat No", "Mobil", "Masuk", "Lama Parkir", "ID Member"}, 0) {
+            new String[]{"ID", "No Tiket", "Plat No", "Mobil", "Masuk", "Lama Parkir", "Estimasi Bayar", "ID Member"},
+            0) {
         @Override
         public boolean isCellEditable(int baris, int kolom) {
             return false;
@@ -65,7 +66,7 @@ public class FormKasir extends JFrame {
 
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabel.getColumnModel().getColumn(0).setMaxWidth(60);
-        tabel.setPreferredScrollableViewportSize(new Dimension(860, 240));
+        tabel.setPreferredScrollableViewportSize(new Dimension(920, 240));
         tabel.getSelectionModel().addListSelectionListener(
                 e -> btnKeluarkan.setEnabled(tabel.getSelectedRow() >= 0));
         JScrollPane panelTabel = new JScrollPane(tabel);
@@ -141,8 +142,9 @@ public class FormKasir extends JFrame {
                 .toList();
         modelTabel.setRowCount(0);
         for (Transaksi t : tampil) {
+            int tarif = Transaksi.hitungTarif(t.masuk_parkir, sekarang, t.id_member);
             modelTabel.addRow(new Object[]{t.id, t.no_tiket, t.plat_no, t.mobil, t.masukTeks(),
-                    lamaParkir(t.masuk_parkir, sekarang), t.memberTeks()});
+                    lamaParkir(t.masuk_parkir, sekarang), Transaksi.formatRupiah(tarif), t.memberTeks()});
             if (t.id == idDipilih) {
                 int terakhir = modelTabel.getRowCount() - 1;
                 tabel.setRowSelectionInterval(terakhir, terakhir);
@@ -160,24 +162,27 @@ public class FormKasir extends JFrame {
                     "Validasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        int pembayaran = Transaksi.hitungTarif(t.masuk_parkir, keluar, t.id_member);
         String pesan = "No Tiket: " + t.no_tiket
                 + "\nPlat No: " + t.plat_no
                 + "\nMasuk: " + t.masukTeks()
                 + "\nKeluar: " + keluar.format(Transaksi.FORMAT_WAKTU)
                 + "\nLama parkir: " + lamaParkir(t.masuk_parkir, keluar)
+                + "\nPembayaran: " + Transaksi.formatRupiah(pembayaran)
+                + (t.id_member != null ? " (Member)" : "")
                 + "\n\nProses kendaraan ini keluar?";
         if (JOptionPane.showConfirmDialog(this, pesan, "Konfirmasi Keluar",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
-            int n = handler.keluarkan(t.id, keluar);
+            int n = handler.keluarkan(t.id, keluar, pembayaran);
             txtCari.setText("");
             muatUlang();
             setelahUbah.run();
             JOptionPane.showMessageDialog(this, n == 0
                     ? "Tiket ini sudah diproses keluar atau sudah dihapus."
-                    : "Kendaraan " + t.plat_no + " berhasil keluar.");
+                    : "Kendaraan " + t.plat_no + " berhasil keluar (" + Transaksi.formatRupiah(pembayaran) + ").");
         } catch (SQLException ex) {
             tampilkanError(ex);
         }

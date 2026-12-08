@@ -5,6 +5,11 @@ plugins {
 
 repositories {
     mavenCentral()
+    // Fork OpenPDF milik Jaspersoft (dipakai jasperreports-pdf) tidak ada di Maven Central
+    maven {
+        url 'https://jaspersoft.jfrog.io/jaspersoft/third-party-ce-artifacts/'
+        content { includeGroup 'com.github.librepdf' }
+    }
 }
 
 sourceCompatibility = '21'
@@ -22,6 +27,10 @@ dependencies {
     implementation 'org.json:json:20240303'
     implementation 'io.github.cdimascio:dotenv-java:3.0.0'
     implementation 'com.mysql:mysql-connector-j:8.4.0'
+    // Laporan: versi disamakan dengan Jaspersoft Studio 7.0.8 pembuat template .jrxml
+    implementation 'net.sf.jasperreports:jasperreports:7.0.8'
+    implementation 'net.sf.jasperreports:jasperreports-pdf:7.0.8'
+    implementation 'net.sf.jasperreports:jasperreports-jdt:7.0.8' // compiler .jrxml
 }
 
 application {
@@ -50,6 +59,11 @@ tasks.register('testPertemuan7GUI', JavaExec) {
 tasks.register('testPertemuan10GUI', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'sem3matkul.Pertemuan10GuiTest'
+}
+
+tasks.register('testLaporan', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sem3matkul.LaporanJasperTest'
 }
 
 // Dipakai jalankan-cli.sh: start script harus memakai JVM yang sama dengan

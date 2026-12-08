@@ -14,6 +14,19 @@
         <URL value="@parking_dashboard.css"/>
     </stylesheets>
 
+    <top>
+        <!-- macOS: tampil di menu bar sistem (pojok kiri atas); OS lain: di bagian atas jendela -->
+        <MenuBar useSystemMenuBar="true">
+            <menus>
+                <Menu text="Laporan">
+                    <items>
+                        <MenuItem text="Data Parkir" onAction="#handleCetakLaporan"/>
+                    </items>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
+
     <!-- ================================================================== -->
     <!-- LEFT SIDEBAR                                                       -->
     <!-- ================================================================== -->
@@ -59,7 +72,7 @@
                     </graphic>
                 </Button>
 
-                <Label text="DATA &amp; MANAJEMEN" styleClass="sidebar-section-label"/>
+                <Label text="DATA TERSIMPAN" styleClass="sidebar-section-label"/>
 
                 <Button fx:id="btnNavTransaksi" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY"
                         onAction="#handleNavTransaksi" styleClass="nav-btn">
@@ -97,14 +110,27 @@
                     </graphic>
                 </Button>
 
-                <Label text="MODE SWING" styleClass="sidebar-section-label"/>
+                <Label text="LAPORAN" styleClass="sidebar-section-label"/>
 
-                <Button fx:id="btnTutupSemuaSwing" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY"
+                <Button maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY"
+                        onAction="#handleCetakLaporan" styleClass="nav-btn">
+                    <graphic>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0" prefWidth="198.0">
+                            <Label text="🖨️" styleClass="nav-text"/>
+                            <Label text="Cetak Laporan" styleClass="nav-text"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                    </graphic>
+                </Button>
+
+                <Label text="JENDELA SWING" styleClass="sidebar-section-label"/>
+
+                <Button maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY"
                         onAction="#handleTutupSemuaSwing" styleClass="nav-btn">
                     <graphic>
                         <HBox alignment="CENTER_LEFT" spacing="10.0" prefWidth="198.0">
                             <Label text="🧹" styleClass="nav-text"/>
-                            <Label text="Tutup Swing" styleClass="nav-text"/>
+                            <Label text="Tutup Semua Swing" styleClass="nav-text"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Label fx:id="lblBadgeSwing" text="0" styleClass="nav-badge-muted"/>
                         </HBox>
@@ -115,11 +141,13 @@
             </VBox>
 
             <!-- Sidebar Footer -->
-            <VBox spacing="10.0" styleClass="sidebar-footer">
+            <VBox spacing="8.0" styleClass="sidebar-footer">
                 <VBox spacing="2.0" styleClass="sidebar-status-box">
                     <Label fx:id="lblSidebarDbStatus" text="● Menghubungkan DB..." styleClass="sidebar-status-sub"/>
                     <Label text="MariaDB • db_system_parking" styleClass="sidebar-status-sub"/>
                 </VBox>
+                <Button maxWidth="Infinity" text="🌱  Seed Data Dummy"
+                        onAction="#handleSeedData" styleClass="sidebar-back-btn"/>
                 <Button maxWidth="Infinity" text="←  Kembali ke Menu PBO"
                         onAction="#handleKembaliDashboard" styleClass="sidebar-back-btn"/>
             </VBox>
@@ -132,15 +160,16 @@
     <center>
         <VBox>
             <!-- Top Header Bar -->
-            <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="topbar">
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="topbar">
                 <VBox spacing="2.0" HBox.hgrow="ALWAYS">
                     <Label fx:id="lblPageTitle" text="Dashboard Overview" styleClass="topbar-title"/>
-                    <Label fx:id="lblPageSubtitle" text="Ringkasan operasional parkir, kendaraan aktif, dan aksi cepat."
+                    <Label fx:id="lblPageSubtitle" text="Monitoring operasional parkir, statistik pendapatan, dan peluncur form Swing."
                            styleClass="topbar-breadcrumb"/>
                 </VBox>
 
                 <Label fx:id="lblClock" text="--:--" styleClass="clock-pill"/>
-                <Button text="➕ Kendaraan Masuk" onAction="#handleQuickMasuk" styleClass="btn, btn-primary"/>
+                <Button text="➕ Form Transaksi" onAction="#handleBukaFormTrx" styleClass="btn, btn-primary"/>
+                <Button text="🧾 Form Kasir" onAction="#handleBukaFormKasir" styleClass="btn, btn-success"/>
                 <Button text="🔄 Segarkan" onAction="#handleMuatUlang" styleClass="btn, btn-secondary"/>
             </HBox>
 
@@ -163,7 +192,17 @@
                             </VBox>
                         </HBox>
 
-                        <!-- Card 2: Transaksi Hari Ini -->
+                        <!-- Card 2: Total Pendapatan -->
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="💰" styleClass="stat-icon, stat-icon-emerald"/>
+                            <VBox spacing="2.0">
+                                <Label text="TOTAL PENDAPATAN" styleClass="stat-label"/>
+                                <Label fx:id="lblStatPendapatan" text="Rp 0" styleClass="stat-value-money"/>
+                                <Label fx:id="lblStatPendapatanSub" text="Hari ini: Rp 0" styleClass="stat-sub"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Card 3: Transaksi Hari Ini -->
                         <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
                             <Label text="🎫" styleClass="stat-icon, stat-icon-blue"/>
                             <VBox spacing="2.0">
@@ -173,28 +212,18 @@
                             </VBox>
                         </HBox>
 
-                        <!-- Card 3: Total Member -->
+                        <!-- Card 4: Member & User -->
                         <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
-                            <Label text="🪪" styleClass="stat-icon, stat-icon-emerald"/>
+                            <Label text="🪪" styleClass="stat-icon, stat-icon-violet"/>
                             <VBox spacing="2.0">
                                 <Label text="TOTAL MEMBER" styleClass="stat-label"/>
                                 <Label fx:id="lblStatMember" text="0" styleClass="stat-value"/>
-                                <Label fx:id="lblStatMemberSub" text="Kendaraan terdaftar" styleClass="stat-sub"/>
-                            </VBox>
-                        </HBox>
-
-                        <!-- Card 4: Total User -->
-                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
-                            <Label text="👥" styleClass="stat-icon, stat-icon-violet"/>
-                            <VBox spacing="2.0">
-                                <Label text="TOTAL USER" styleClass="stat-label"/>
-                                <Label fx:id="lblStatUser" text="0" styleClass="stat-value"/>
-                                <Label fx:id="lblStatUserSub" text="Admin &amp; petugas" styleClass="stat-sub"/>
+                                <Label fx:id="lblStatMemberSub" text="0 user aktif" styleClass="stat-sub"/>
                             </VBox>
                         </HBox>
                     </HBox>
 
-                    <!-- Lower Split: Active Parked Vehicles + Quick Panel -->
+                    <!-- Lower Split: Active Parked Vehicles + Quick Swing Launchers -->
                     <HBox spacing="16.0" VBox.vgrow="ALWAYS">
                         <!-- Active Vehicles Card -->
                         <VBox spacing="12.0" styleClass="dash-card" HBox.hgrow="ALWAYS">
@@ -204,10 +233,10 @@
                                         <Label text="Kendaraan Sedang Parkir" styleClass="title-medium"/>
                                         <Label fx:id="lblOverviewParkirCount" text="0 aktif" styleClass="pill-parked"/>
                                     </HBox>
-                                    <Label text="Klik baris atau buka Kasir untuk memproses kendaraan keluar."
+                                    <Label text="Klik ganda baris atau buka Form Kasir untuk memproses kendaraan keluar."
                                            styleClass="subtitle"/>
                                 </VBox>
-                                <Button text="Buka Kasir →" onAction="#handleNavKasir" styleClass="btn-ghost"/>
+                                <Button text="🧾 Buka Form Kasir" onAction="#handleBukaFormKasir" styleClass="btn, btn-primary"/>
                             </HBox>
 
                             <TableView fx:id="tblOverviewParkir" VBox.vgrow="ALWAYS">
@@ -217,19 +246,19 @@
                             </TableView>
                         </VBox>
 
-                        <!-- Right Sidebar Column -->
+                        <!-- Right Panel Column -->
                         <VBox spacing="14.0" prefWidth="310.0" minWidth="290.0" maxWidth="320.0">
-                            <!-- Aksi Cepat -->
+                            <!-- Form Input Swing Launcher -->
                             <VBox spacing="10.0" styleClass="dash-card">
-                                <Label text="⚡ Aksi Cepat" styleClass="title-medium"/>
-                                <Button maxWidth="Infinity" text="🚗  Catat Kendaraan Masuk"
-                                        onAction="#handleQuickMasuk" styleClass="quick-action-btn"/>
-                                <Button maxWidth="Infinity" text="🧾  Proses Keluar di Kasir"
-                                        onAction="#handleNavKasir" styleClass="quick-action-btn"/>
-                                <Button maxWidth="Infinity" text="🪪  Tambah Member Baru"
-                                        onAction="#handleQuickMember" styleClass="quick-action-btn"/>
-                                <Button maxWidth="Infinity" text="👥  Kelola Akun User"
-                                        onAction="#handleNavUser" styleClass="quick-action-btn"/>
+                                <Label text="⚡ Buka Form Input (Swing)" styleClass="title-medium"/>
+                                <Button maxWidth="Infinity" text="🚗  Form Transaksi (Masuk / Edit)"
+                                        onAction="#handleBukaFormTrx" styleClass="quick-action-btn"/>
+                                <Button maxWidth="Infinity" text="🧾  Form Kasir (Proses Keluar)"
+                                        onAction="#handleBukaFormKasir" styleClass="quick-action-btn"/>
+                                <Button maxWidth="Infinity" text="🪪  Form Member (CRUD Member)"
+                                        onAction="#handleBukaFormMember" styleClass="quick-action-btn"/>
+                                <Button maxWidth="Infinity" text="👥  Form User (CRUD User)"
+                                        onAction="#handleBukaFormUser" styleClass="quick-action-btn"/>
                             </VBox>
 
                             <!-- Ringkasan Rasio -->
@@ -254,338 +283,115 @@
                                 </VBox>
                             </VBox>
 
-                            <!-- Form Swing Launcher -->
+                            <!-- Info Tarif Parkir -->
                             <VBox spacing="8.0" styleClass="dash-card" VBox.vgrow="ALWAYS">
-                                <Label text="🪟 Form Swing (Praktikum)" styleClass="title-medium"/>
-                                <Label text="Tetap bisa membuka jendela JFrame asli kapan saja:"
-                                       styleClass="subtitle" wrapText="true"/>
-                                <GridPane hgap="8.0" vgap="8.0">
-                                    <columnConstraints>
-                                        <ColumnConstraints percentWidth="50.0"/>
-                                        <ColumnConstraints percentWidth="50.0"/>
-                                    </columnConstraints>
-                                    <Button text="User" maxWidth="Infinity" onAction="#handleBukaFormUser"
-                                            styleClass="btn-mini" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                                    <Button text="Member" maxWidth="Infinity" onAction="#handleBukaFormMember"
-                                            styleClass="btn-mini" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                                    <Button text="Transaksi" maxWidth="Infinity" onAction="#handleBukaFormTrx"
-                                            styleClass="btn-mini" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                                    <Button text="Kasir" maxWidth="Infinity" onAction="#handleBukaFormKasir"
-                                            styleClass="btn-mini" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                                </GridPane>
+                                <Label text="💵 Tarif Parkir" styleClass="title-medium"/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="Member Terdaftar" styleClass="receipt-row-key"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label text="Rp 0" styleClass="pill-member"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="Umum (Jam Pertama)" styleClass="receipt-row-key"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label text="Rp 5.000" styleClass="receipt-row-val"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="Umum (Per Jam Berikutnya)" styleClass="receipt-row-key"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label text="Rp 3.000" styleClass="receipt-row-val"/>
+                                </HBox>
                             </VBox>
                         </VBox>
                     </HBox>
                 </VBox>
 
                 <!-- ====================================================== -->
-                <!-- PAGE 2: KASIR KELUAR                                   -->
+                <!-- PAGE 2: KASIR KELUAR (VIEW ONLY + LAUNCH SWING)        -->
                 <!-- ====================================================== -->
                 <VBox fx:id="viewKasir" spacing="14.0" visible="false" managed="false">
-                    <!-- Search Bar -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="dash-card">
-                        <TextField fx:id="tfKasirCari" promptText="🔍 Cari No Tiket, Plat Nomor, atau Tipe Mobil..."
-                                   HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="lblKasirJumlah" text="0 kendaraan" styleClass="pill-parked"/>
-                        <Button text="🪟 Form Swing" onAction="#handleBukaFormKasir" styleClass="btn-ghost"/>
-                    </HBox>
+                    <VBox spacing="12.0" styleClass="dash-card" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <Label text="Kendaraan Masih Parkir" styleClass="title-medium"/>
+                            <Label fx:id="lblKasirJumlah" text="0 kendaraan" styleClass="pill-parked"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="tfKasirCari" promptText="🔍 Cari No Tiket, Plat Nomor, atau Mobil..."
+                                       prefWidth="290.0"/>
+                            <Button text="🧾 Buka Form Kasir" onAction="#handleBukaFormKasir" styleClass="btn, btn-success"/>
+                        </HBox>
 
-                    <!-- Table + Receipt Split -->
-                    <HBox spacing="16.0" VBox.vgrow="ALWAYS">
-                        <VBox spacing="10.0" styleClass="dash-card" HBox.hgrow="ALWAYS">
-                            <Label text="Daftar Kendaraan Masih Parkir" styleClass="title-medium"/>
-                            <TableView fx:id="tblKasir" VBox.vgrow="ALWAYS">
-                                <placeholder>
-                                    <Label text="Tidak ada kendaraan parkir yang sesuai pencarian."/>
-                                </placeholder>
-                            </TableView>
-                        </VBox>
-
-                        <!-- Ticket Detail & Checkout Panel -->
-                        <VBox spacing="14.0" styleClass="dash-card" prefWidth="330.0" minWidth="310.0" maxWidth="340.0">
-                            <Label text="🧾 Detail Tiket Keluar" styleClass="title-medium"/>
-                            <Separator/>
-
-                            <!-- Empty state -->
-                            <VBox fx:id="boxKasirEmpty" alignment="CENTER" spacing="10.0" VBox.vgrow="ALWAYS">
-                                <Label text="🚗" style="-fx-font-size: 36px;"/>
-                                <Label text="Pilih kendaraan dari tabel di samping untuk melihat detail dan memproses keluar."
-                                       styleClass="subtitle" wrapText="true" textAlignment="CENTER"/>
-                            </VBox>
-
-                            <!-- Selected vehicle detail -->
-                            <VBox fx:id="boxKasirDetail" spacing="12.0" visible="false" managed="false" VBox.vgrow="ALWAYS">
-                                <VBox styleClass="plate-box">
-                                    <Label fx:id="lblKasirPlat" text="B 1234 ABC" styleClass="plate-text"/>
-                                </VBox>
-
-                                <VBox spacing="8.0">
-                                    <HBox alignment="CENTER_LEFT">
-                                        <Label text="No Tiket" styleClass="receipt-row-key"/>
-                                        <Region HBox.hgrow="ALWAYS"/>
-                                        <Label fx:id="lblKasirTiket" text="-" styleClass="receipt-row-val"/>
-                                    </HBox>
-                                    <HBox alignment="CENTER_LEFT">
-                                        <Label text="Kendaraan" styleClass="receipt-row-key"/>
-                                        <Region HBox.hgrow="ALWAYS"/>
-                                        <Label fx:id="lblKasirMobil" text="-" styleClass="receipt-row-val"/>
-                                    </HBox>
-                                    <HBox alignment="CENTER_LEFT">
-                                        <Label text="Status Member" styleClass="receipt-row-key"/>
-                                        <Region HBox.hgrow="ALWAYS"/>
-                                        <Label fx:id="lblKasirMember" text="-" styleClass="pill-guest"/>
-                                    </HBox>
-                                    <Separator/>
-                                    <HBox alignment="CENTER_LEFT">
-                                        <Label text="Waktu Masuk" styleClass="receipt-row-key"/>
-                                        <Region HBox.hgrow="ALWAYS"/>
-                                        <Label fx:id="lblKasirMasuk" text="-" styleClass="receipt-row-val"/>
-                                    </HBox>
-                                    <HBox alignment="CENTER_LEFT">
-                                        <Label text="Waktu Keluar" styleClass="receipt-row-key"/>
-                                        <Region HBox.hgrow="ALWAYS"/>
-                                        <Label fx:id="lblKasirKeluarNow" text="-" styleClass="receipt-row-val"/>
-                                    </HBox>
-                                </VBox>
-
-                                <VBox spacing="2.0" styleClass="duration-box">
-                                    <Label text="Lama Parkir" styleClass="receipt-row-key"/>
-                                    <Label fx:id="lblKasirDurasi" text="0 jam 0 menit" styleClass="duration-value"/>
-                                </VBox>
-
-                                <Region VBox.vgrow="ALWAYS"/>
-
-                                <Button fx:id="btnKasirProses" maxWidth="Infinity" prefHeight="40.0"
-                                        text="✅ Proses Kendaraan Keluar"
-                                        onAction="#handleProsesKeluarKasir" styleClass="btn, btn-success"/>
-                            </VBox>
-                        </VBox>
-                    </HBox>
+                        <TableView fx:id="tblKasir" VBox.vgrow="ALWAYS">
+                            <placeholder>
+                                <Label text="Tidak ada kendaraan parkir yang sesuai pencarian."/>
+                            </placeholder>
+                        </TableView>
+                    </VBox>
                 </VBox>
 
                 <!-- ====================================================== -->
-                <!-- PAGE 3: MANAJEMEN TRANSAKSI                            -->
+                <!-- PAGE 3: DATA TRANSAKSI (VIEW ONLY + LAUNCH SWING)      -->
                 <!-- ====================================================== -->
-                <HBox fx:id="viewTransaksi" spacing="16.0" visible="false" managed="false">
-                    <!-- Left Form Card -->
-                    <ScrollPane fitToWidth="true" prefWidth="350.0" minWidth="330.0" maxWidth="360.0"
-                                style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
-                        <VBox spacing="12.0" styleClass="dash-card">
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                <Label text="📝 Form Transaksi" styleClass="title-medium" HBox.hgrow="ALWAYS"/>
-                                <Label fx:id="lblTrxFormMode" text="Baru" styleClass="badge-tag"/>
-                            </HBox>
-                            <Separator/>
-
-                            <VBox spacing="5.0">
-                                <Label text="No Tiket:" styleClass="label-bold"/>
-                                <HBox spacing="6.0">
-                                    <TextField fx:id="tfTrxNoTiket" promptText="TKT-..." HBox.hgrow="ALWAYS"/>
-                                    <Button text="↻" onAction="#handleGenerateTiket" styleClass="btn-mini">
-                                        <tooltip><Tooltip text="Generate nomor tiket baru"/></tooltip>
-                                    </Button>
-                                </HBox>
-                            </VBox>
-
-                            <VBox spacing="5.0">
-                                <Label text="Plat Nomor:" styleClass="label-bold"/>
-                                <TextField fx:id="tfTrxPlat" promptText="contoh: B 1234 XYZ"/>
-                            </VBox>
-
-                            <VBox spacing="5.0">
-                                <Label text="Tipe Mobil / Kendaraan:" styleClass="label-bold"/>
-                                <TextField fx:id="tfTrxMobil" promptText="contoh: Toyota Avanza"/>
-                            </VBox>
-
-                            <VBox spacing="5.0">
-                                <Label text="Waktu Masuk (yyyy-MM-dd HH:mm):" styleClass="label-bold"/>
-                                <HBox spacing="6.0">
-                                    <TextField fx:id="tfTrxMasuk" promptText="yyyy-MM-dd HH:mm" HBox.hgrow="ALWAYS"/>
-                                    <Button text="Sekarang" onAction="#handleTrxMasukSekarang" styleClass="btn-mini"/>
-                                </HBox>
-                            </VBox>
-
-                            <VBox spacing="5.0">
-                                <Label text="Waktu Keluar (kosong = masih parkir):" styleClass="label-bold"/>
-                                <HBox spacing="6.0">
-                                    <TextField fx:id="tfTrxKeluar" promptText="Kosongkan jika masih parkir" HBox.hgrow="ALWAYS"/>
-                                    <Button text="Sekarang" onAction="#handleTrxKeluarSekarang" styleClass="btn-mini"/>
-                                    <Button text="✕" onAction="#handleTrxKeluarKosong" styleClass="btn-mini">
-                                        <tooltip><Tooltip text="Kosongkan waktu keluar"/></tooltip>
-                                    </Button>
-                                </HBox>
-                            </VBox>
-
-                            <VBox spacing="5.0">
-                                <Label text="Member (Opsional):" styleClass="label-bold"/>
-                                <ComboBox fx:id="cbTrxMember" maxWidth="Infinity"/>
-                            </VBox>
-
-                            <Separator/>
-
-                            <HBox spacing="8.0">
-                                <Button fx:id="btnTrxSimpan" text="➕ Simpan" onAction="#handleSimpanTrx"
-                                        styleClass="btn, btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                                <Button fx:id="btnTrxUbah" text="✏️ Ubah" onAction="#handleUbahTrx"
-                                        styleClass="btn, btn-warning" disable="true"/>
-                            </HBox>
-                            <HBox spacing="8.0">
-                                <Button fx:id="btnTrxHapus" text="🗑️ Hapus" onAction="#handleHapusTrx"
-                                        styleClass="btn, btn-danger" disable="true"/>
-                                <Button fx:id="btnTrxReset" text="🔄 Reset" onAction="#handleResetTrx"
-                                        styleClass="btn, btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                            </HBox>
-                        </VBox>
-                    </ScrollPane>
-
-                    <!-- Right Table Card -->
-                    <VBox spacing="12.0" styleClass="dash-card" HBox.hgrow="ALWAYS">
+                <VBox fx:id="viewTransaksi" spacing="14.0" visible="false" managed="false">
+                    <VBox spacing="12.0" styleClass="dash-card" VBox.vgrow="ALWAYS">
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
-                            <Label text="Daftar Transaksi" styleClass="title-medium"/>
+                            <Label text="Daftar Transaksi Parkir" styleClass="title-medium"/>
+                            <Label fx:id="lblTrxCount" text="0 transaksi" styleClass="badge-tag"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <TextField fx:id="tfTrxCari" promptText="🔍 Cari tiket, plat, mobil..." prefWidth="220.0"/>
-                            <ComboBox fx:id="cbTrxFilterStatus" prefWidth="140.0"/>
-                            <Button text="🪟 Form Swing" onAction="#handleBukaFormTrx" styleClass="btn-ghost"/>
+                            <TextField fx:id="tfTrxCari" promptText="🔍 Cari tiket, plat, mobil..." prefWidth="250.0"/>
+                            <ComboBox fx:id="cbTrxFilterStatus" prefWidth="150.0"/>
+                            <Button text="📝 Buka Form Transaksi" onAction="#handleBukaFormTrx" styleClass="btn, btn-primary"/>
                         </HBox>
+
                         <TableView fx:id="tblTransaksi" VBox.vgrow="ALWAYS">
                             <placeholder>
                                 <Label text="Belum ada data transaksi."/>
                             </placeholder>
                         </TableView>
                     </VBox>
-                </HBox>
+                </VBox>
 
                 <!-- ====================================================== -->
-                <!-- PAGE 4: MANAJEMEN MEMBER                               -->
+                <!-- PAGE 4: DATA MEMBER (VIEW ONLY + LAUNCH SWING)         -->
                 <!-- ====================================================== -->
-                <HBox fx:id="viewMember" spacing="16.0" visible="false" managed="false">
-                    <!-- Left Form Card -->
-                    <VBox spacing="12.0" styleClass="dash-card" prefWidth="340.0" minWidth="320.0" maxWidth="350.0">
-                        <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label text="🪪 Form Member" styleClass="title-medium" HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="lblMemberFormMode" text="Baru" styleClass="badge-tag"/>
-                        </HBox>
-                        <Separator/>
-
-                        <VBox spacing="5.0">
-                            <Label text="Nama Lengkap:" styleClass="label-bold"/>
-                            <TextField fx:id="tfMemberNama" promptText="contoh: Budi Santoso"/>
-                        </VBox>
-
-                        <VBox spacing="5.0">
-                            <Label text="Email (Opsional):" styleClass="label-bold"/>
-                            <TextField fx:id="tfMemberEmail" promptText="contoh: budi@email.com"/>
-                        </VBox>
-
-                        <VBox spacing="5.0">
-                            <Label text="Tipe Mobil:" styleClass="label-bold"/>
-                            <TextField fx:id="tfMemberMobil" promptText="contoh: Honda Civic"/>
-                        </VBox>
-
-                        <VBox spacing="5.0">
-                            <Label text="Plat Nomor:" styleClass="label-bold"/>
-                            <TextField fx:id="tfMemberPlat" promptText="contoh: B 8888 VIP"/>
-                        </VBox>
-
-                        <Region VBox.vgrow="ALWAYS"/>
-                        <Separator/>
-
-                        <HBox spacing="8.0">
-                            <Button fx:id="btnMemberSimpan" text="➕ Simpan" onAction="#handleSimpanMember"
-                                    styleClass="btn, btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                            <Button fx:id="btnMemberUbah" text="✏️ Ubah" onAction="#handleUbahMember"
-                                    styleClass="btn, btn-warning" disable="true"/>
-                        </HBox>
-                        <HBox spacing="8.0">
-                            <Button fx:id="btnMemberHapus" text="🗑️ Hapus" onAction="#handleHapusMember"
-                                    styleClass="btn, btn-danger" disable="true"/>
-                            <Button fx:id="btnMemberReset" text="🔄 Reset" onAction="#handleResetMember"
-                                    styleClass="btn, btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                        </HBox>
-                    </VBox>
-
-                    <!-- Right Table Card -->
-                    <VBox spacing="12.0" styleClass="dash-card" HBox.hgrow="ALWAYS">
+                <VBox fx:id="viewMember" spacing="14.0" visible="false" managed="false">
+                    <VBox spacing="12.0" styleClass="dash-card" VBox.vgrow="ALWAYS">
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                             <Label text="Daftar Member Terdaftar" styleClass="title-medium"/>
                             <Label fx:id="lblMemberCount" text="0 member" styleClass="badge-tag"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <TextField fx:id="tfMemberCari" promptText="🔍 Cari nama, email, mobil, plat..." prefWidth="250.0"/>
-                            <Button text="🪟 Form Swing" onAction="#handleBukaFormMember" styleClass="btn-ghost"/>
+                            <TextField fx:id="tfMemberCari" promptText="🔍 Cari nama, email, mobil, plat..." prefWidth="280.0"/>
+                            <Button text="📝 Buka Form Member" onAction="#handleBukaFormMember" styleClass="btn, btn-primary"/>
                         </HBox>
+
                         <TableView fx:id="tblMember" VBox.vgrow="ALWAYS">
                             <placeholder>
                                 <Label text="Belum ada data member."/>
                             </placeholder>
                         </TableView>
                     </VBox>
-                </HBox>
+                </VBox>
 
                 <!-- ====================================================== -->
-                <!-- PAGE 5: MANAJEMEN USER                                 -->
+                <!-- PAGE 5: DATA USER (VIEW ONLY + LAUNCH SWING)           -->
                 <!-- ====================================================== -->
-                <HBox fx:id="viewUser" spacing="16.0" visible="false" managed="false">
-                    <!-- Left Form Card -->
-                    <VBox spacing="12.0" styleClass="dash-card" prefWidth="340.0" minWidth="320.0" maxWidth="350.0">
-                        <HBox alignment="CENTER_LEFT" spacing="8.0">
-                            <Label text="👥 Form User" styleClass="title-medium" HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="lblUserFormMode" text="Baru" styleClass="badge-tag"/>
-                        </HBox>
-                        <Separator/>
-
-                        <VBox spacing="5.0">
-                            <Label text="Nama Lengkap:" styleClass="label-bold"/>
-                            <TextField fx:id="tfUserNama" promptText="contoh: Siti Rahma"/>
-                        </VBox>
-
-                        <VBox spacing="5.0">
-                            <Label text="Email:" styleClass="label-bold"/>
-                            <TextField fx:id="tfUserEmail" promptText="contoh: siti@parkir.id"/>
-                        </VBox>
-
-                        <VBox spacing="5.0">
-                            <Label text="Otoritas:" styleClass="label-bold"/>
-                            <ComboBox fx:id="cbUserOtoritas" maxWidth="Infinity"/>
-                        </VBox>
-
-                        <VBox spacing="5.0">
-                            <Label text="No. Telepon (10–13 digit, opsional):" styleClass="label-bold"/>
-                            <TextField fx:id="tfUserNoHp" promptText="contoh: 081234567890"/>
-                        </VBox>
-
-                        <Region VBox.vgrow="ALWAYS"/>
-                        <Separator/>
-
-                        <HBox spacing="8.0">
-                            <Button fx:id="btnUserSimpan" text="➕ Simpan" onAction="#handleSimpanUser"
-                                    styleClass="btn, btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                            <Button fx:id="btnUserUbah" text="✏️ Ubah" onAction="#handleUbahUser"
-                                    styleClass="btn, btn-warning" disable="true"/>
-                        </HBox>
-                        <HBox spacing="8.0">
-                            <Button fx:id="btnUserHapus" text="🗑️ Hapus" onAction="#handleHapusUser"
-                                    styleClass="btn, btn-danger" disable="true"/>
-                            <Button fx:id="btnUserReset" text="🔄 Reset" onAction="#handleResetUser"
-                                    styleClass="btn, btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                        </HBox>
-                    </VBox>
-
-                    <!-- Right Table Card -->
-                    <VBox spacing="12.0" styleClass="dash-card" HBox.hgrow="ALWAYS">
+                <VBox fx:id="viewUser" spacing="14.0" visible="false" managed="false">
+                    <VBox spacing="12.0" styleClass="dash-card" VBox.vgrow="ALWAYS">
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                             <Label text="Daftar User &amp; Petugas" styleClass="title-medium"/>
+                            <Label fx:id="lblUserCount" text="0 user" styleClass="badge-tag"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <TextField fx:id="tfUserCari" promptText="🔍 Cari nama, email, no telp..." prefWidth="230.0"/>
-                            <ComboBox fx:id="cbUserFilterOtoritas" prefWidth="130.0"/>
-                            <Button text="🪟 Form Swing" onAction="#handleBukaFormUser" styleClass="btn-ghost"/>
+                            <TextField fx:id="tfUserCari" promptText="🔍 Cari nama, email, no telp..." prefWidth="250.0"/>
+                            <ComboBox fx:id="cbUserFilterOtoritas" prefWidth="140.0"/>
+                            <Button text="📝 Buka Form User" onAction="#handleBukaFormUser" styleClass="btn, btn-primary"/>
                         </HBox>
+
                         <TableView fx:id="tblUser" VBox.vgrow="ALWAYS">
                             <placeholder>
                                 <Label text="Belum ada data user."/>
                             </placeholder>
                         </TableView>
                     </VBox>
-                </HBox>
+                </VBox>
 
             </StackPane>
 

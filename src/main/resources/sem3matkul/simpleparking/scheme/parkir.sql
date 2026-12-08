@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS tbl_transaksi (
     mobil VARCHAR(50) NOT NULL,
     masuk_parkir DATETIME NOT NULL,
     keluar_parkir DATETIME NULL,
+    pembayaran INT NOT NULL DEFAULT 0,
     id_member INT NULL,
     FOREIGN KEY (id_member) REFERENCES tbl_member(id) ON DELETE SET NULL
 );

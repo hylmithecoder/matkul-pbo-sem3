@@ -7,6 +7,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperPrint;
+import sem3matkul.core.LaporanJasper;
 import sem3matkul.pertemuan10.dao.AnggotaDAO;
 import sem3matkul.pertemuan10.dao.BukuDAO;
 import sem3matkul.pertemuan10.koneksi.KoneksiDB;
@@ -21,6 +24,7 @@ import sem3matkul.pertemuan10.model.Pinjam;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -94,6 +98,42 @@ public class InputDataController {
     private void handleBukaFormPinjamBuku() {
         handlerSwing.bukaAtauFokus("P10FormPinjamBuku", "Form Pinjam Buku",
                 () -> new FormPinjamBuku(() -> muatData(false)));
+    }
+
+    @FXML
+    private void handleLaporanAnggota() {
+        bukaLaporan("perpustakaan", "Laporan Data Anggota");
+    }
+
+    @FXML
+    private void handleLaporanBuku() {
+        bukaLaporan("buku", "Laporan Data Buku");
+    }
+
+    @FXML
+    private void handleLaporanPeminjaman() {
+        bukaLaporan("peminjaman", "Laporan Peminjaman Buku");
+    }
+
+    /** Laporan diisi di background, lalu ditampilkan di JasperViewer (Swing). */
+    private void bukaLaporan(String template, String judul) {
+        lblStatusMessage.setText("⏳ Menyiapkan " + judul + "...");
+        CompletableFuture.supplyAsync(() -> {
+            try (Connection conn = KoneksiDB.getKoneksi()) {
+                return LaporanJasper.isi(template, conn);
+            } catch (SQLException | JRException e) {
+                throw new IllegalStateException(e.getMessage(), e);
+            }
+        }).whenComplete((JasperPrint laporan, Throwable error) -> {
+            if (error != null) {
+                error.printStackTrace();
+                Throwable sebab = error.getCause() != null ? error.getCause() : error;
+                Platform.runLater(() -> lblStatusMessage.setText("❌ Gagal membuat laporan: " + sebab.getMessage()));
+                return;
+            }
+            handlerSwing.bukaUlang("P10Laporan-" + template, judul,
+                    () -> LaporanJasper.buatViewer(laporan, judul));
+        });
     }
 
     @FXML
